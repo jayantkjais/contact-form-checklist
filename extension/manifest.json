@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "GOPIKD Enquiry Check",
+  "description": "Check contact links and form labels on the current page. Runs locally when you click Check.",
+  "version": "1.0.0",
+  "action": { "default_popup": "popup.html", "default_title": "GOPIKD Enquiry Check" },
+  "permissions": ["activeTab", "scripting"]
+}

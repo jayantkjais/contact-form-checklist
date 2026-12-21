@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>GOPIKD Enquiry Check test</title>
+<h1>Contact checker test</h1>
+<a href="tel:">Phone</a>
+<a href="mailto:office">Email</a>
+<a href="https://wa.me/+xx">Chat</a>
+<input placeholder="Name"><input type="hidden">
+<label>Message <textarea></textarea></label>
+<pre id="result"></pre>
+<script src="extension/check.js"></script>
+<script>
+const result = document.querySelector('#result');
+const before = checkPage();
+const links = document.querySelectorAll('a');
+links[0].href = 'tel:+12025550104';
+links[1].href = 'mailto:office@example.org';
+links[2].href = 'https://wa.me/12025550104';
+document.querySelector('input').setAttribute('aria-label','Name');
+const after = checkPage();
+const passed = before.issues.length === 4 && after.issues.length === 0 &&
+  before.counts.fields === 2 && before.counts.phone === 1 &&
+  before.counts.email === 1 && before.counts.whatsapp === 1;
+result.textContent = (passed ? 'PASS' : 'FAIL') + '\n' + before.issues.join('\n');
+</script>
+</html>

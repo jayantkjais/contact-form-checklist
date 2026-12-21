@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GOPIKD Enquiry Check | Test a website contact form</title>
+<meta name="description" content="Follow a test enquiry from a phone to a real inbox. Check phone and email links, form labels, error recovery and replies with GOPIKD’s free checklist.">
+<style>
+[hidden]{display:none}*{box-sizing:border-box}
+body{margin:0;background:#f9f5ea;color:#201d42;font:1rem/1.5 system-ui,-apple-system,sans-serif}
+main{width:min(100% - 36px,44rem);margin:auto;padding-bottom:3rem}
+header,footer,.status{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header{padding:1.4rem 0;border-bottom:2px solid}
+a{color:#362593;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ab4200;outline-offset:3px}
+header a:first-child{text-decoration:none;letter-spacing:-.055em;font-weight:900;font-size:1.5rem;color:inherit}
+h1{font-size:clamp(2.45rem,7vw,4.6rem);line-height:1.03;letter-spacing:-.055em;margin:clamp(2rem,7vw,4rem) 0 1rem}
+em{font:italic 1.07em Georgia,serif;color:#3c289a}
+p{max-width:59ch}
+.status{margin-top:2.2rem}
+progress{display:block;width:100%;height:.45rem;accent-color:#392893;margin:.8rem 0}
+label{display:flex;align-items:start;gap:1rem;padding:1rem 0;cursor:pointer;border-bottom:1px solid #c8c3b6}
+input{margin:.25rem 0;width:1.4rem;height:1.4rem;accent-color:#392893;flex:none;cursor:pointer}
+b{display:block;font-size:1.12rem;margin-bottom:.2rem;letter-spacing:-.02em}
+button{border:0;font:inherit;color:#fff;background:#332582;border-radius:.4rem;min-height:44px;padding:.65rem 1rem;font-weight:650;cursor:pointer}
+#export{margin-top:1.4rem}
+#reset{color:#382887;background:none;text-decoration:underline;text-underline-offset:3px;padding-inline:.4rem}
+footer{border-top:2px solid;padding-top:1.25rem;margin-top:2.75rem}
+small{display:block;margin-top:1rem}
+@media print{button,progress,header a:last-child{display:none}label{break-inside:avoid}h1{font-size:2.5rem}}
+</style>
+</head>
+<body><main>
+<header><a href="https://gopikd.com/">GOPIKD</a><a href="https://github.com/jayant1435/gopikd-enquiry-check">Chrome extension ↗</a></header>
+<h1>Does your contact form<br><em>reach your inbox?</em></h1>
+<p>Open your website on a phone. Ask a teammate to watch the inbox. Tick each check that passes, then save the remaining fixes.</p>
+<div class="status"><strong id="count" role="status">Website enquiry checklist</strong><button hidden id="reset">Clear checks</button></div>
+<progress hidden aria-label="Checks passed" value="0" max="7"></progress>
+<label><input type="checkbox"><span><b>Find the contact option</b>Start on the homepage. Ask someone unfamiliar with it to find how to get a quote. Where do they hesitate?</span></label>
+<label><input type="checkbox"><span><b>Open the contact links</b>Try each phone, email and WhatsApp link you offer. Compare the destination with the one your team uses. Cancel before sending.</span></label>
+<label><input type="checkbox"><span><b>Type with the keyboard open</b>Check that field names stay visible and the next action is reachable. Try the same form with a desktop keyboard.</span></label>
+<label><input type="checkbox"><span><b>Recover from a mistake</b>Leave a required field blank. Check that the form explains the problem and keeps the rest of the draft.</span></label>
+<label><input type="checkbox"><span><b>Send an agreed test</b>Use a staff email address and a unique test phrase. Note the time and what the confirmation promises. Use no client details.</span></label>
+<label><input type="checkbox"><span><b>Match the phrase in the inbox</b>Have your teammate find that exact message in the intended mailbox or CRM. If it went to spam, leave this unchecked.</span></label>
+<label><input type="checkbox"><span><b>Reply from the team inbox</b>Check the reply goes to the test address. Confirm who handles the next enquiry and remove the test record.</span></label>
+<button hidden id="export">Save remaining fixes</button>
+<small>Checks stay in this tab until you reload. Your download contains only the checklist results.</small>
+<footer><a href="https://gopikd.com/services/web-design/">Website design by GOPIKD ↗</a><a href="https://github.com/jayant1435/gopikd-enquiry-check/blob/main/school-admissions.md">School admissions checklist ↗</a></footer>
+</main>
+<script>
+const rows = [...document.querySelectorAll('input')];
+const bar = document.querySelector('progress');
+const reset = document.querySelector('#reset');
+const save = document.querySelector('#export');
+function update(){
+  const n = rows.filter(r => r.checked).length;
+  bar.max = rows.length;
+  bar.value = n;
+  document.querySelector('#count').textContent = n + ' of ' + rows.length + ' passed';
+  save.textContent = n === rows.length ? 'Save completed checks' : 'Save remaining fixes';
+}
+reset.hidden = save.hidden = bar.hidden = false;
+document.addEventListener('change',update);
+window.addEventListener('pageshow',update);
+reset.onclick = () => { rows.forEach(r => r.checked = false); update(); };
+save.onclick = () => {
+  const open = rows.filter(r => !r.checked);
+  const title = open.length ? 'Remaining checks' : 'Completed checks';
+  const list = (open.length ? open : rows).map(r => '- ' + r.labels[0].innerText.trim()).join('\n\n');
+  const file = new Blob(['GOPIKD Enquiry Check\n' + title + '\n\n' + list], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = 'enquiry-check.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+update();
+</script>
+</body>
+</html>
