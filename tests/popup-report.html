@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Contact Form Checklist popup report tests</title>
+<h1>Popup report regression tests</h1>
+<button id="run">Check this page</button>
+<div id="report"></div>
+<label id="address-option" hidden><input id="include-address" type="checkbox" checked>Include page address</label>
+<button id="copy" hidden>Copy report</button>
+<p id="copy-status"></p>
+<pre id="results" role="status"></pre>
+<script>
+let written = '';
+let scannerResult = {counts: {phone: 1, email: 0, whatsapp: 0, fields: 0}, issues: []};
+Object.defineProperty(window, 'chrome', {
+  configurable: true,
+  value: {
+    tabs: {query: async () => [{id: 1, url: 'https://example.org/sample-path?token=fictional#section'}]},
+    scripting: {executeScript: async () => [{result: scannerResult}]}
+  }
+});
+Object.defineProperty(navigator, 'clipboard', {
+  configurable: true,
+  value: {writeText: async value => { written = value; }}
+});
+</script>
+<script src="../extension/check.js"></script>
+<script src="../extension/popup.js"></script>
+<script>
+(async () => {
+  const results = [];
+  const verify = (name, condition) => results.push({name, passed: Boolean(condition)});
+  const settle = () => new Promise(resolve => setTimeout(resolve, 0));
+  const option = document.querySelector('#include-address');
+  verify('Address and copy options hidden initially', document.querySelector('#address-option').hidden && document.querySelector('#copy').hidden);
+
+  document.querySelector('#run').click();
+  await settle();
+  verify('Options become available after a successful scan', !document.querySelector('#address-option').hidden && !document.querySelector('#copy').hidden);
+  document.querySelector('#copy').click();
+  await settle();
+  verify('Default report includes a sanitized address', written.includes('https://example.org/sample-path') && !written.includes('fictional') && !written.includes('#section'));
+
+  option.checked = false;
+  option.dispatchEvent(new Event('change'));
+  verify('Changing the option clears an old copied status', document.querySelector('#copy-status').textContent === '');
+  document.querySelector('#copy').click();
+  await settle();
+  verify('Report omits the address when unchecked', !written.includes('https://') && !written.includes('sample-path'));
+  verify('URL-less report retains counts and findings', written.includes('Phone 1') && written.includes('No obvious format or label issues'));
+
+  scannerResult = {counts: {phone: 0, email: 2, whatsapp: 1, fields: 1}, issues: ['email 1 — Example finding']};
+  document.querySelector('#run').click();
+  await settle();
+  document.querySelector('#copy').click();
+  await settle();
+  verify('A subsequent scan retains the privacy option and replaces old findings', !written.includes('https://') && written.includes('Email 2') && written.includes('Example finding') && !written.includes('Phone 1'));
+
+  option.checked = true;
+  option.dispatchEvent(new Event('change'));
+  document.querySelector('#copy').click();
+  await settle();
+  verify('Re-checking the option includes the address', written.includes('https://example.org/sample-path'));
+  window.popupTestResults = results;
+  document.querySelector('#results').textContent = results.map(result => (result.passed ? 'PASS ' : 'FAIL ') + result.name).join('\n');
+})();
+</script>
+</html>

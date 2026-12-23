@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Contact Form Checklist regression tests</title>
+<h1>Contact checker regression tests</h1>
+<div id="cases"></div>
+<pre id="results" role="status"></pre>
+<script src="../extension/check.js"></script>
+<script>
+const cases = document.querySelector('#cases');
+const results = [];
+function expect(name, markup, expected, prepare) {
+  cases.innerHTML = markup;
+  if (prepare) prepare(cases);
+  const got = checkPage();
+  const pass = Object.entries(expected.counts || {}).every(([key, value]) => got.counts[key] === value)
+    && got.issues.length === expected.issues
+    && (!expected.message || got.issues.some(issue => issue.includes(expected.message)));
+  results.push({name, passed: pass, expected, actual: got});
+}
+expect('Encoded telephone formatting is accepted',
+  '<a href="tel:+1%28202%29555%2D0104">Call</a>', {counts:{phone:1},issues:0});
+expect('A malformed telephone escape is flagged',
+  '<a href="tel:+12025550104%ZZ">Call</a>', {counts:{phone:1},issues:1,message:'phone 1'});
+expect('A valid telephone extension remains accepted',
+  '<a href="tel:+12025550104;ext=123">Call</a>', {counts:{phone:1},issues:0});
+expect('Email with recipient in the query is accepted',
+  '<a href="mailto:?to=team%2Bcontact%40example.org">Email</a>', {counts:{email:1},issues:0});
+expect('Malformed additional To recipient is flagged',
+  '<a href="mailto:team@example.org?to=incomplete">Email</a>', {counts:{email:1},issues:1,message:'email 1'});
+expect('A To list can use encoded separators and literal plus signs',
+  '<a href="mailto:?to=first+tag@example.org%2Csecond@example.org%2Cthird%40example.org">Email</a>', {counts:{email:1},issues:0});
+expect('Query recipient field names are case-insensitive',
+  '<a href="mailto:?To=team%40example.org">Email</a>', {counts:{email:1},issues:0});
+expect('A malformed escape in a query recipient is flagged',
+  '<a href="mailto:team@example.org?to=bad%ZZ%40example.org">Email</a>', {counts:{email:1},issues:1,message:'email 1'});
+expect('Mail link containing only a subject is flagged',
+  '<a href="mailto:?subject=Contact">Email</a>', {counts:{email:1},issues:1,message:'email 1'});
+expect('Non-visible fields with layout boxes are skipped',
+  '<input style="visibility:hidden" placeholder="Name"><input style="visibility:collapse"><div style="visibility:hidden"><textarea></textarea></div>',
+  {counts:{fields:0},issues:0});
+expect('A field that overrides inherited visibility is scanned',
+  '<div style="visibility:hidden"><input style="visibility:visible"></div>', {counts:{fields:1},issues:1,message:'field 1'});
+expect('An option inside an otherwise empty select label is not a field label',
+  '<label><select><option>Select a topic</option><option>Other</option></select></label>',
+  {counts:{fields:1},issues:1,message:'field 1'});
+expect('A textarea value inside an otherwise empty label is not a field label',
+  '<label><textarea>Sample draft</textarea></label>',
+  {counts:{fields:1},issues:1,message:'field 1'});
+expect('A genuine label still works when it contains a select',
+  '<label>Topic<select><option>Other</option></select></label>', {counts:{fields:1},issues:0});
+expect('An image alternative is label text',
+  '<label><img alt="Contact name"><input></label>', {counts:{fields:1},issues:0});
+expect('A referenced image alternative is label text',
+  '<img id="label-image" alt="Contact name"><input aria-labelledby="label-image">',
+  {counts:{fields:1},issues:0});
+expect('An empty image alternative is not a field label',
+  '<label><img alt=""><input></label>', {counts:{fields:1},issues:1,message:'field 1'});
+expect('A text-backed ARIA reference still labels a field',
+  '<span id="contact-label">Contact name</span><input aria-labelledby="contact-label">',
+  {counts:{fields:1},issues:0});
+expect('Placeholder alone still does not label a field',
+  '<input placeholder="Name">', {counts:{fields:1},issues:1,message:'field 1'});
+expect('Malformed telephone extension is flagged',
+  '<a href="tel:+12025550104;ext=abc">Call</a>', {counts:{phone:1},issues:1,message:'phone 1'});
+expect('Encoded visual separators in the extension are accepted',
+  '<a href="tel:+12025550104;EXT=12%2D34">Call</a>', {counts:{phone:1},issues:0});
+expect('Repeated or empty telephone extensions are flagged',
+  '<a href="tel:+12025550104;ext=123;ext=456">Call</a><a href="tel:+12025550104;ext=">Call</a>',
+  {counts:{phone:2},issues:2});
+expect('Valid recipients supplied only through Cc or Bcc are accepted',
+  '<a href="mailto:?cc=team%40example.org">Email</a><a href="mailto:?BCc=team%40example.org">Email</a>',
+  {counts:{email:2},issues:0});
+expect('Malformed Cc or Bcc recipients are flagged even with a valid primary address',
+  '<a href="mailto:team@example.org?cc=incomplete">Email</a><a href="mailto:team@example.org?bcc=bad%ZZ">Email</a>',
+  {counts:{email:2},issues:2});
+expect('An encoded WhatsApp direct-chat number is accepted',
+  '<a href="https://wa.me/%31%32%30%32%35%35%35%30%31%30%34">Chat</a>', {counts:{whatsapp:1},issues:0});
+expect('Malformed WhatsApp path with text is not treated as a share link',
+  '<a href="https://wa.me/%ZZ?text=Hello">Chat</a>', {counts:{whatsapp:1},issues:1,message:'whatsapp 1'});
+expect('A share link with only text remains excluded',
+  '<a href="https://wa.me/?text=Hello">Share</a>', {counts:{whatsapp:0},issues:0});
+expect('Fields in inactive inert regions are skipped',
+  '<div inert><input><textarea></textarea></div><input aria-label="Active field">',
+  {counts:{fields:1},issues:0});
+expect('Modal dialog fields escape outer inertness, but inner inert regions are skipped',
+  '<div inert><dialog><input aria-label="Modal field"><div inert><input></div></dialog></div>',
+  {counts:{fields:1},issues:0}, root => root.querySelector('dialog').showModal());
+cases.replaceChildren();
+window.testResults = results;
+document.querySelector('#results').textContent = results.map(r => (r.passed ? 'PASS' : 'FAIL') + ' ' + r.name).join('\n');
+</script>
+</html>

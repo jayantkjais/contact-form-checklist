@@ -2,13 +2,16 @@ const run = document.querySelector('#run');
 const report = document.querySelector('#report');
 const copy = document.querySelector('#copy');
 const copyStatus = document.querySelector('#copy-status');
-let reportText = '';
+const addressOption = document.querySelector('#address-option');
+const includeAddress = document.querySelector('#include-address');
+let reportDetails = null;
 
 run.addEventListener('click', async () => {
   run.disabled = true;
   report.replaceChildren();
-  reportText = '';
+  reportDetails = null;
   copy.hidden = true;
+  addressOption.hidden = true;
   copyStatus.textContent = '';
 
   const summary = document.createElement('p');
@@ -38,7 +41,8 @@ run.addEventListener('click', async () => {
     page.hash = '';
     page.username = '';
     page.password = '';
-    reportText = ['Contact Form Checklist', page.href, summary.textContent, '', ...issues.map(issue => '- ' + issue)].join('\n');
+    reportDetails = { address: page.href, summary: summary.textContent, issues: [...issues] };
+    addressOption.hidden = false;
     copy.hidden = false;
   } catch {
     summary.textContent = 'Open a regular website tab and try again. Chrome blocks checks on protected pages.';
@@ -48,11 +52,16 @@ run.addEventListener('click', async () => {
   }
 });
 
+includeAddress.addEventListener('change', () => { copyStatus.textContent = ''; });
 copy.addEventListener('click', async () => {
+  const details = reportDetails;
+  if (!details) return;
+  const address = includeAddress.checked ? [details.address] : [];
+  const reportText = ['Contact Form Checklist', ...address, details.summary, '', ...details.issues.map(issue => '- ' + issue)].join('\n');
   try {
     await navigator.clipboard.writeText(reportText);
-    copyStatus.textContent = 'Report copied.';
+    if (details === reportDetails) copyStatus.textContent = 'Report copied.';
   } catch {
-    copyStatus.textContent = 'Could not copy automatically. Select the results above to copy them.';
+    if (details === reportDetails) copyStatus.textContent = 'Could not copy automatically. Select the results above to copy them.';
   }
 });
