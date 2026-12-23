@@ -1,14 +1,17 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
-<title>GOPIKD Enquiry Check</title>
+<title>Contact Form Checklist</title>
 <style>
 *{box-sizing:border-box}
 body{width:340px;margin:0;background:#faf5e9;color:#211c49;font:15px/1.45 system-ui}
 main{padding:20px}
-strong{letter-spacing:.04em}
 h1{font-size:26px;line-height:1.1;letter-spacing:-.04em;margin:.25em 0}
 button{font:inherit;font-weight:650;cursor:pointer;color:white;background:#302685;border:0;min-height:44px;width:100%;border-radius:6px}
+[hidden]{display:none}
 button:disabled{opacity:.7}
+#copy{margin-top:.75rem;color:#302685;background:transparent;border:1px solid currentColor}
+#copy-status{font-size:.875rem;margin:.4rem 0 0}
+#copy-status:empty{margin:0}
 a{color:#302685}
 a:focus-visible,button:focus-visible{outline:3px solid #a84106;outline-offset:3px}
 ul{padding-left:1.15em}
@@ -16,13 +19,14 @@ li{margin:.5em 0}
 #report{border-bottom:1px solid #c1bda9}
 </style>
 <main>
-<strong>GOPIKD</strong>
-<h1>Enquiry check</h1>
-<p>Scan contact links and field labels on this page. No form is sent.</p>
+<h1>Contact Form Checklist</h1>
+<p>Check phone, email and WhatsApp links and look for fields without labels.</p>
 <button id="run">Check this page</button>
 <div id="report" role="status"></div>
-<p>Test delivery separately. A confirmation screen alone can’t tell you if an enquiry reached the inbox.</p>
-<a href="https://github.com/jayant1435/gopikd-enquiry-check#manual-test" target="_blank" rel="noopener noreferrer">How to test delivery</a>
+<button id="copy" hidden>Copy report</button>
+<p id="copy-status" role="status"></p>
+<p>Use a test submission to confirm the message reaches the team inbox.</p>
+<a href="https://github.com/jayantkjais/contact-form-checklist#test-inbox-delivery" target="_blank" rel="noopener noreferrer">How to test delivery</a>
 </main>
 <script src="check.js"></script><script src="popup.js"></script>
 </html>

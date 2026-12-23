@@ -1,39 +1,45 @@
-# GOPIKD Enquiry Check
+# Contact Form Checklist
 
-Can a customer reach you from a phone? This small Chrome extension checks a page for common mistakes in contact links and field labels. The companion checklist covers what a browser cannot see, including which inbox actually receives a message.
+Run a contact-page check before you hand a website over. The Chrome extension flags suspicious phone, email and WhatsApp links and form fields with no obvious text label. The browser checklist walks you through a test submission all the way to the team inbox.
 
-Built by [GOPIKD](https://gopikd.com/), a digital marketing agency that designs brands and builds websites and apps.
+[Open the browser checklist](https://jayantkjais.github.io/contact-form-checklist/) · [Download the Chrome extension](https://github.com/jayantkjais/contact-form-checklist/releases/latest) · [Report an issue](https://github.com/jayantkjais/contact-form-checklist/issues/new)
 
-## Start on a phone
+## Check a page in Chrome
 
-[Open the seven checks](https://jayant1435.github.io/gopikd-enquiry-check/) and save the unfinished items as a text file. No installation is needed for the checklist. For school websites, try the [admissions walkthrough](school-admissions.md) with someone who has never seen the site.
+1. Download `contact-form-checklist-chrome.zip` from the latest release and extract it. If you cloned the repo, use its `extension` folder.
+2. In Chrome, open `chrome://extensions`. Turn on **Developer mode**, click **Load unpacked**, and select the folder containing `manifest.json`.
+3. Open the page you want to review over HTTP or HTTPS. From Chrome’s extensions menu, open **Contact Form Checklist** and click **Check this page**.
+4. Click **Copy report** to paste the page address, counts and findings into a bug ticket. The copied address drops the query string and fragment. Review the address before sharing it.
 
-## Run the desktop extension
+A report might say “phone 1 — Check the number, including the country code.” The number after “phone” is the link’s position among the phone links on that page. Links in unopened menus count too. Refresh the page and run the check again after a fix.
 
-1. Download the repository as a ZIP and extract it, or clone this repository.
-2. In Chrome, open `chrome://extensions`, enable Developer mode, choose **Load unpacked** and select the `extension` directory.
-3. Visit the page you want to check. Open **GOPIKD Enquiry Check** from the extensions menu and select **Check this page**.
-4. Review any issues in document order. For example, “phone 2” refers to the second phone link. Fix the underlying link, refresh the page and repeat.
-
-This is an unpacked extension. There is no build step. No browser history permission, analytics, remote code or background process is needed.
-
-| What it checks | What still needs a human |
+| The extension looks for | Check this yourself |
 | --- | --- |
-| Common phone link formats | Confirm the number reaches the right team. Short codes may be intentional. |
-| Email addresses in mailto links | Check the mailbox is active and the recipient is correct. |
-| Phone number format for direct WhatsApp links | Confirm the right business opens. Share links without a recipient can be intentional. |
-| Visible fields with no obvious text label | Check keyboard navigation, error messages and screen reader output. |
+| Unusual number formats in `tel:` links | Open the dialler and check the number against the one your team uses. |
+| Addresses in `mailto:` links that look incomplete | Check the recipient and confirm that somebody monitors the mailbox. |
+| Missing or malformed numbers in direct WhatsApp links | Confirm that the link opens a chat with the right business. |
+| Rendered input, select and textarea fields without an obvious text label | Try the form with a keyboard and screen reader, and check the labels and error messages. |
 
-The check covers the current main document, including links in hidden menus. It skips nested frames and shadow roots. It uses simple heuristics, so treat flags as review prompts. It cannot certify accessibility or delivery.
+The scan reads the main document. It skips iframes and shadow roots. The findings are prompts for review. For example, an intentional short phone number can still be flagged.
 
-## Manual test
+![Chrome popup with four example findings and a Copy report button](screenshots/chrome-report.png)
 
-With permission, send a test message with a unique phrase from a staff account. Ask a teammate to find it in the intended mailbox or CRM and reply. Confirm the reply goes to the test address, then remove the record. A success screen alone is insufficient. If delivery fails, add a working phone or email link while investigating.
+## Test inbox delivery
+
+Use the [browser checklist](https://jayantkjais.github.io/contact-form-checklist/) on a phone. It covers finding the form, using it with the on-screen keyboard, recovering from a mistake and saving any remaining checks to a text file.
+
+For the delivery test, agree with the team first. Submit the form with a staff email address and a unique phrase such as `TEST 14:30 CONTACT`. Have a teammate locate that exact message in the intended inbox or CRM, then reply and confirm the reply reaches the test address. Clear the test record when you’re done.
+
+Reviewing a school website? The [school admissions walkthrough](school-admissions.md) gives a more specific task to try with a first-time visitor.
 
 ## Privacy
 
-Only the page you activate is scanned. The extension uses `activeTab` and `scripting` to inspect link destinations and label markup locally. It returns counts and generic issue descriptions. It does not collect typed field values, store results, follow the links or submit a form. Opening a documentation link visits GitHub. The checklist runs in memory, and exporting creates a local text file.
+The scan runs locally when you click **Check this page**. Chrome grants temporary access to the active tab through `activeTab` and runs the scan using `scripting`. The extension reads link destinations and label markup. It doesn’t read entered form values, send requests, submit forms or store reports. A report goes to your clipboard when you choose **Copy report**. The browser checklist keeps its ticks in the current tab until you reload.
 
-## Test the checker
+## Run the test fixture
 
-Open [the synthetic fixture](fixture.html) locally. A passing test displays four example warnings and confirms that correcting the markup clears all four. No real contact details or network requests are needed.
+Open [fixture.html](fixture.html) from a local copy of the repository in Chrome. The page should show `PASS`. It checks four deliberately flawed examples, fixes the markup, then runs the checker again. To test through the extension, serve the repository over HTTP and open the fixture. The links and labels have been fixed by the time the popup scans the page.
+
+If you report a missed check or a false alarm, include a small HTML example and the result you expected. Example addresses and numbers are enough.
+
+Maintained by [GOPIKD](https://gopikd.com/).

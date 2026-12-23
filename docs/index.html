@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GOPIKD Enquiry Check | Test a website contact form</title>
-<meta name="description" content="Follow a test enquiry from a phone to a real inbox. Check phone and email links, form labels, error recovery and replies with GOPIKD’s free checklist.">
+<title>Contact Form Checklist | Test contact links and inbox delivery</title>
+<meta name="description" content="Use this seven-step checklist to test contact links, form labels, error messages and inbox delivery on a phone.">
 <style>
 [hidden]{display:none}*{box-sizing:border-box}
 body{margin:0;background:#f9f5ea;color:#201d42;font:1rem/1.5 system-ui,-apple-system,sans-serif}
@@ -31,10 +31,10 @@ small{display:block;margin-top:1rem}
 </style>
 </head>
 <body><main>
-<header><a href="https://gopikd.com/">GOPIKD</a><a href="https://github.com/jayant1435/gopikd-enquiry-check">Chrome extension ↗</a></header>
+<header><a href="https://gopikd.com/">GOPIKD</a><a href="https://github.com/jayantkjais/contact-form-checklist">Chrome extension ↗</a></header>
 <h1>Does your contact form<br><em>reach your inbox?</em></h1>
 <p>Open your website on a phone. Ask a teammate to watch the inbox. Tick each check that passes, then save the remaining fixes.</p>
-<div class="status"><strong id="count" role="status">Website enquiry checklist</strong><button hidden id="reset">Clear checks</button></div>
+<div class="status"><strong id="count" role="status">Contact form checklist</strong><button hidden id="reset">Clear checks</button></div>
 <progress hidden aria-label="Checks passed" value="0" max="7"></progress>
 <label><input type="checkbox"><span><b>Find the contact option</b>Start on the homepage. Ask someone unfamiliar with it to find how to get a quote. Where do they hesitate?</span></label>
 <label><input type="checkbox"><span><b>Open the contact links</b>Try each phone, email and WhatsApp link you offer. Compare the destination with the one your team uses. Cancel before sending.</span></label>
@@ -45,7 +45,7 @@ small{display:block;margin-top:1rem}
 <label><input type="checkbox"><span><b>Reply from the team inbox</b>Check the reply goes to the test address. Confirm who handles the next enquiry and remove the test record.</span></label>
 <button hidden id="export">Save remaining fixes</button>
 <small>Checks stay in this tab until you reload. Your download contains only the checklist results.</small>
-<footer><a href="https://gopikd.com/services/web-design/">Website design by GOPIKD ↗</a><a href="https://github.com/jayant1435/gopikd-enquiry-check/blob/main/school-admissions.md">School admissions checklist ↗</a></footer>
+<footer><a href="https://gopikd.com/services/web-design/">Website design by GOPIKD ↗</a><a href="https://github.com/jayantkjais/contact-form-checklist/blob/main/school-admissions.md">School admissions checklist ↗</a></footer>
 </main>
 <script>
 const rows = [...document.querySelectorAll('input')];
@@ -67,10 +67,10 @@ save.onclick = () => {
   const open = rows.filter(r => !r.checked);
   const title = open.length ? 'Remaining checks' : 'Completed checks';
   const list = (open.length ? open : rows).map(r => '- ' + r.labels[0].innerText.trim()).join('\n\n');
-  const file = new Blob(['GOPIKD Enquiry Check\n' + title + '\n\n' + list], {type:'text/plain'});
+  const file = new Blob(['Contact Form Checklist\n' + title + '\n\n' + list], {type:'text/plain'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file);
-  a.download = 'enquiry-check.txt';
+  a.download = 'contact-form-checklist.txt';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };

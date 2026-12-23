@@ -21,9 +21,11 @@ function checkPage() {
     } else if (['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'].includes(url.hostname)) {
       const direct = url.hostname === 'wa.me';
       if (direct && /^\/(message|c|p|qr)\//.test(url.pathname)) continue;
-      if (!direct && !url.pathname.startsWith('/send')) continue;
-      counts.whatsapp++;
+      if (!direct && !/^\/send\/?$/.test(url.pathname)) continue;
       const number = direct ? url.pathname.replace(/^\/|\/$/g, '') : url.searchParams.get('phone');
+      const shareLink = !number && !url.searchParams.has('phone') && url.searchParams.get('text')?.trim();
+      if (shareLink) continue;
+      counts.whatsapp++;
       if (!/^[1-9]\d{6,14}$/.test(number || ''))
         report('whatsapp', 'For a direct chat use country code and number, digits only.');
     }
